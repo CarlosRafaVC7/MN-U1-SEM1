@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Métodos Numéricos</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Estilo para el cuerpo de la página: fuente suave y fondo degradado */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #f0f4f8, #d9e2ec);
+        }
+        /* Estilo para las pestañas de navegación: se aplica a los botones de selección de calculadora */
+        .tab-button {
+            transition: all 0.3s ease-in-out;
+        }
+        /* Estilo para la pestaña activa: color de fondo, texto y sombra distintivos */
+        .tab-button.active {
+            background-color: #003865; /* Color primario */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        /* Estilo para la pestaña inactiva: color de fondo y texto neutros */
+        .tab-button:not(.active) {
+            background-color: white;
+            color: #4b5563; /* Cool Gray */
+        }
+        /* Estilo para el contenedor de resultados: mejora la legibilidad */
+        .result-box {
+            background-color: #f8fafc; /* Slate 50 */
+        }
+        #logo-placeholder {
+            width: 180px;  /* más ancho */
+            height: 100px; /* más alto */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px; /* bordes curvos */
+            overflow: hidden; /* evita que se salga */
+            background: #003865; /* opcional: color primario de fondo */
+            padding: 10px; /* respiro interno */
+        }
+
+        #logo-placeholder img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <header class="flex items-center justify-center mb-8">
+            <div class="flex-shrink-0 mr-4">
+                <div id="logo-placeholder">
+                    <img src="CYA+O.png" alt="Logo CYA+O">
+                </div>
+            </div>
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-[#003865]">Métodos Numéricos</h1>
+                <p class="text-lg text-[#F8A900] mt-2">Sesión 1</p>
+            </div>
+        </header>
+
+        <div class="flex justify-center space-x-2 md:space-x-4 mb-8">
+            <button id="btnErrores" class="tab-button active text-sm md:text-base font-semibold py-3 px-6 rounded-lg shadow-sm">
+                Cálculo de Errores
+            </button>
+            <button id="btnPuntoFlotante" class="tab-button text-sm md:text-base font-semibold py-3 px-6 rounded-lg shadow-sm">
+                Punto Flotante
+            </button>
+        </div>
+        
+        <div id="messageBox" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-md shadow-md">
+            <p id="messageText"></p>
+        </div>
+
+
+        <div id="calculadoraErrores">
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-[#003865] mb-6">Calculadora de Errores Numéricos</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label for="valorVerdadero" class="block text-sm font-medium text-gray-700 mb-1">Valor Verdadero</label>
+                        <input type="number" id="valorVerdadero" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                    <div>
+                        <label for="valorAproximado" class="block text-sm font-medium text-gray-700 mb-1">Valor Aproximado</label>
+                        <input type="number" id="valorAproximado" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                    <div>
+                        <label for="baseSeleccionada" class="block text-sm font-medium text-gray-700 mb-1">Mostrar resultado en Base</label>
+                        <select id="baseSeleccionada" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                            <option value="10">Base 10</option>
+                            <option value="2">Base 2</option>
+                            <option value="8">Base 8</option>
+                            <option value="16">Base 16</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="calcularErrores()" class="bg-[#003865] text-white font-bold py-3 px-8 rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-4 focus:ring-[#F8A900] transition-transform transform hover:scale-105 shadow-md">
+                        Calcular Errores
+                    </button>
+                </div>
+
+                <div id="resultadosErrores" class="mt-8 result-box p-6 rounded-lg border border-gray-200 hidden"></div>
+            </div>
+        </div>
+
+        <div id="calculadoraPuntoFlotante" class="hidden">
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-[#003865] mb-6">Sistema Aritmético de Punto Flotante</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label for="b" class="block text-sm font-medium text-gray-700 mb-1">Base (β)</label>
+                        <input type="number" id="b" step="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                    <div>
+                        <label for="t" class="block text-sm font-medium text-gray-700 mb-1">N° dígitos de la mantisa (t)</label>
+                        <input type="number" id="t" step="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                    <div>
+                        <label for="m" class="block text-sm font-medium text-gray-700 mb-1">Exp. Mínimo (m)</label>
+                        <input type="number" id="m" step="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                    <div>
+                        <label for="M" class="block text-sm font-medium text-gray-700 mb-1">Exp. Máximo (M)</label>
+                        <input type="number" id="M" step="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F8A900] focus:border-[#F8A900] transition">
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="calcularSistema()" class="bg-[#003865] text-white font-bold py-3 px-8 rounded-lg hover:bg-opacity-90 focus:outline-none focus:ring-4 focus:ring-[#F8A900] transition-transform transform hover:scale-105 shadow-md">
+                        Calcular Sistema
+                    </button>
+                </div>
+
+                <div id="resultadosPuntoFlotante" class="mt-8 result-box p-6 rounded-lg border border-gray-200 hidden"></div>
+            </div>
+        </div>
+        
+        <div class="mt-8 bg-white p-6 md:p-8 rounded-2xl shadow-lg text-center">
+            <h2 class="text-2xl font-bold text-[#003865] mb-4">Código Fuente</h2>
+            <a id="githubLink" href="https://github.com/CarlosVeli2/U1-SEM1.git" target="_blank" class="bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg inline-flex items-center hover:bg-gray-300 transition">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.414 2.864 8.163 6.837 9.498.499.091.679-.217.679-.481 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.341-3.369-1.341-.454-1.155-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.004.07 1.531 1.027 1.531 1.027.892 1.529 2.341 1.088 2.91.83.091-.64.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.942 0-1.092.39-1.983 1.029-2.678-.103-.253-.446-1.268.098-2.645 0 0 .84-.27 2.75 1.022.798-.222 1.635-.333 2.47-.337.835.004 1.672.115 2.47.337 1.909-1.292 2.747-1.022 2.747-1.022.546 1.377.203 2.392.099 2.645.64.695 1.028 1.586 1.028 2.678 0 3.84-2.339 4.686-4.566 4.935.359.31.678.921.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .264.18.573.682.484C17.149 18.17 20 14.42 20 10.017c0-5.533-4.484-10.017-10-10.017z" clip-rule="evenodd" />
+                </svg>
+                Visitar GitHub
+            </a>
+        </div>
+        
+    </div>
+
+    <script>
+        // --- SECCIÓN DE LÓGICA DE LA INTERFAZ (UI) ---
+
+        const btnErrores = document.getElementById('btnErrores');
+        const btnPuntoFlotante = document.getElementById('btnPuntoFlotante');
+        const calcErrores = document.getElementById('calculadoraErrores');
+        const calcPuntoFlotante = document.getElementById('calculadoraPuntoFlotante');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+        
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        btnErrores.addEventListener('click', () => {
+            calcErrores.classList.remove('hidden');
+            calcPuntoFlotante.classList.add('hidden');
+            btnErrores.classList.add('active');
+            btnPuntoFlotante.classList.remove('active');
+        });
+
+        btnPuntoFlotante.addEventListener('click', () => {
+            calcPuntoFlotante.classList.remove('hidden');
+            calcErrores.classList.add('hidden');
+            btnPuntoFlotante.classList.add('active');
+            btnErrores.classList.remove('active');
+        });
+
+        // --- SECCIÓN DE FUNCIONES MATEMÁTICAS AUXILIARES ---
+
+        
+        function formatDecimal(num) {
+            // Si el número es muy grande o muy pequeño, usa notación exponencial.
+            if (Math.abs(num) > 1e7 || (Math.abs(num) < 1e-7 && num !== 0)) {
+                return num.toExponential(15);
+            }
+            // Para otros números, usa toPrecision para manejar errores de punto flotante y luego conviértelo a número
+            // para eliminar ceros finales innecesarios.
+            return parseFloat(num.toPrecision(15)).toString();
+        }
+
+       
+        function formatoNormalizadoCeroPunto(valor, base, precision = 15) {
+            if (valor === 0) return `0.0 × ${base}<sup>0</sup>`;
+            
+            const signo = valor < 0 ? "-" : "";
+            let num = Math.abs(valor);
+            let exponente = 0;
+
+            // Normalizar el número para que la mantisa 'd' cumpla: 1/base <= d < 1
+            if (num !== 0) {
+                while (num >= 1) {
+                    num /= base;
+                    exponente++;
+                }
+                while (num < (1 / base)) {
+                    num *= base;
+                    exponente--;
+                }
+            }
+            
+            // Convertir la mantisa (que ahora es < 1) a la base deseada
+            let mantisaStr = "0.";
+            let parteFraccionaria = num;
+            const digitos = "0123456789ABCDEF";
+            
+            for (let i = 0; i < precision; i++) {
+                parteFraccionaria *= base;
+                let digito = Math.floor(parteFraccionaria);
+                mantisaStr += digitos[digito];
+                parteFraccionaria -= digito;
+                // Usar una tolerancia pequeña para detenerse si la parte fraccionaria es casi cero
+                if (parteFraccionaria < 1e-15) break;
+            }
+
+            return `${signo}${mantisaStr} × ${base}<sup>${exponente}</sup>`;
+        }
+
+
+        // --- SECCIÓN DE LÓGICA DE CÁLCULO DE ERRORES ---
+
+        function calcularErrores() {
+            hideMessage();
+            document.getElementById('resultadosErrores').classList.add('hidden');
+
+            const valorVerdadero = parseFloat(document.getElementById("valorVerdadero").value);
+            const valorAproximado = parseFloat(document.getElementById("valorAproximado").value);
+            const base = parseInt(document.getElementById("baseSeleccionada").value);
+
+            if (isNaN(valorVerdadero) || isNaN(valorAproximado)) {
+                showMessage("Por favor, ingrese ambos valores numéricos.");
+                return;
+            }
+            if (valorVerdadero === 0) {
+                showMessage("El valor verdadero no puede ser cero para calcular el error relativo.");
+                return;
+            }
+            
+            // ✅ Fórmulas resaltadas 
+            // ----------------------------------------------------------------------------------------------------------
+            // 🔢 **Fórmula del Error Absoluto:** E_a = |Valor Verdadero - Valor Aproximado|
+            const errorAbsoluto = Math.abs(valorVerdadero - valorAproximado);
+            
+            // 🔢 **Fórmula del Error Relativo:** E_r = |(Valor Verdadero - Valor Aproximado) / Valor Verdadero|
+            const errorRelativo = errorAbsoluto / Math.abs(valorVerdadero);
+            
+            // 🔢 **Fórmula del Error Relativo Porcentual:** E_p = E_r * 100%
+            const errorRelativoPorcentual = errorRelativo * 100;
+            // ----------------------------------------------------------------------------------------------------------
+
+            const resultadosDiv = document.getElementById("resultadosErrores");
+            
+            // En esta sección se usa la función de normalización anterior porque es más general
+            function formatoNormalizadoEnBase(valor, base, precision = 15) {
+                if (valor === 0) return `0 × ${base}<sup>0</sup>`;
+                const signo = valor < 0 ? "-" : "";
+                let num = Math.abs(valor);
+                let exponente = 0;
+                if (base === 10) {
+                    if (num !== 0) {
+                        exponente = Math.floor(Math.log10(num));
+                        num = num / Math.pow(10, exponente);
+                    }
+                } else {
+                    while (num >= base) { num /= base; exponente++; }
+                    while (num < 1 && num !== 0) { num *= base; exponente--; }
+                }
+                let parteEntera = Math.floor(num);
+                let parteFraccionaria = num - parteEntera;
+                const digitos = "0123456789ABCDEF";
+                let mantisaStr = parteEntera.toString(base).toUpperCase();
+                if (parteFraccionaria > 0) {
+                    mantisaStr += ".";
+                    for (let i = 0; i < precision; i++) {
+                        parteFraccionaria *= base;
+                        let digito = Math.floor(parteFraccionaria);
+                        mantisaStr += digitos[digito];
+                        parteFraccionaria -= digito;
+                        if (parteFraccionaria === 0) break;
+                    }
+                }
+                return `${signo}${mantisaStr} × ${base}<sup>${exponente}</sup>`;
+            }
+
+            resultadosDiv.innerHTML = `
+                <h3 class="text-xl font-bold mb-4 text-gray-700">Resultados del Cálculo de Errores</h3>
+                <div class="space-y-4 text-gray-800">
+                    <div>
+                        <p><strong>Error Absoluto:</strong> <span class="font-mono bg-[#f2e7c9] text-[#936900] px-2 py-1 rounded">${formatDecimal(errorAbsoluto)}</span></p>
+                        <p class="text-sm text-gray-600 mt-1">En Base ${base}: <span class="font-mono">${formatoNormalizadoEnBase(errorAbsoluto, base)}</span></p>
+                    </div>
+                    <div>
+                        <p><strong>Error Relativo:</strong> <span class="font-mono bg-[#f2e7c9] text-[#936900] px-2 py-1 rounded">${formatDecimal(errorRelativo)}</span></p>
+                        <p class="text-sm text-gray-600 mt-1">En Base ${base}: <span class="font-mono">${formatoNormalizadoEnBase(errorRelativo, base)}</span></p>
+                    </div>
+                    <div>
+                        <p><strong>Error Relativo Porcentual:</strong> <span class="font-mono bg-[#f2e7c9] text-[#936900] px-2 py-1 rounded">${formatDecimal(errorRelativoPorcentual)} %</span></p>
+                        <p class="text-sm text-gray-600 mt-1">En Base ${base}: <span class="font-mono">${formatoNormalizadoEnBase(errorRelativoPorcentual, base)}</span></p>
+                    </div>
+                </div>
+            `;
+            resultadosDiv.classList.remove('hidden');
+        }
+
+
+        // --- SECCIÓN DE LÓGICA DE PUNTO FLOTANTE ---
+
+        function calcularSistema() {
+            hideMessage();
+            document.getElementById('resultadosPuntoFlotante').classList.add('hidden');
+
+            const b = parseInt(document.getElementById("b").value);
+            const t = parseInt(document.getElementById("t").value);
+            const m = parseInt(document.getElementById("m").value);
+            const M = parseInt(document.getElementById("M").value);
+
+            if ([b, t, m, M].some(v => isNaN(v))) {
+                showMessage("Por favor, ingrese todos los valores del sistema (β, t, m, M).");
+                return;
+            }
+            if (b < 2 || t < 1 || m > M) {
+                showMessage("Verifique las condiciones: β ≥ 2, t ≥ 1 y m ≤ M.");
+                return;
+            }
+            
+            // ✅ Fórmulas resaltadas
+            // ----------------------------------------------------------------------------------------------------------
+            // 🔢 **Fórmula del Número de Elementos:** N = 2 * (β - 1) * β^(t - 1) * (M - m + 1) + 1
+            //   - El `+ 1` al final corresponde al número 0.
+            const numElementos = 2 * (b - 1) * Math.pow(b, t - 1) * (M - m + 1) + 1;
+            
+            // 🔢 **Fórmula del Mayor Elemento:** X_max = (1 - β^(-t)) * β^M
+            //   - Representa el número más grande que se puede almacenar en el sistema.
+            const elementoMayor = (1 - Math.pow(b, -t)) * Math.pow(b, M);
+            
+            // 🔢 **Fórmula del Menor Elemento Positivo:** X_min = β^(m-1)
+            //   - Representa el número positivo más pequeño que se puede almacenar.
+            const elementoMenor = Math.pow(b, m - 1);
+            // ----------------------------------------------------------------------------------------------------------
+
+            const resultadosDiv = document.getElementById("resultadosPuntoFlotante");
+            
+            resultadosDiv.innerHTML = `
+                <h3 class="text-xl font-bold mb-4 text-gray-700">Propiedades del Sistema F(${b}, ${t}, ${m}, ${M})</h3>
+                <div class="space-y-4 text-gray-800">
+                    <p><strong>Número de elementos:</strong> <span class="font-mono bg-[#f2e7c9] text-[#936900] px-2 py-1 rounded">${numElementos.toLocaleString('es')}</span></p>
+                    <div>
+                        <p class="font-semibold">N°Mayor:</p>
+                        <span class="block mt-1 font-mono bg-green-100 text-green-800 px-2 py-1 rounded">${formatDecimal(elementoMayor)}</span>
+                        <p class="text-sm text-gray-600 mt-1">Forma Normalizada en Base ${b}: <span class="font-mono">${formatoNormalizadoCeroPunto(elementoMayor, b, t)}</span></p>
+                    </div>
+                    <div>
+                        <p class="font-semibold">N°Menor:</p>
+                        <span class="block mt-1 font-mono bg-yellow-100 text-yellow-800 px-2 py-1 rounded">${formatDecimal(elementoMenor)}</span>
+                        <p class="text-sm text-gray-600 mt-1">Forma Normalizada en Base ${b}: <span class="font-mono">${formatoNormalizadoCeroPunto(elementoMenor, b, t)}</span></p>
+                    </div>
+                </div>
+            `;
+            
+            resultadosDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
